@@ -1,1 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VeloraFashions — Signature Menswear</title>
+  <style>
+    :root {
+      --bg: #0c0c0e;
+      --surface: #151519;
+      --card: #1b1b21;
+      --text: #f5f5f7;
+      --muted: #9e9ea7;
+      --accent: #e6c280;
+      --border: rgba(255, 255, 255, 0.08);
+      --green: #25d366;
+    }
 
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 24px;
+      background: rgba(12, 12, 14, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text);
+    }
+    .brand span { color: var(--accent); }
+    .cart-btn {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 10px 18px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: 0.2s;
+    }
+    .cart-btn:hover { border-color: var(--accent); }
+    .cart-count {
+      background: var(--accent);
+      color: #000;
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    /* Hero + 3D Circular Rotating Rack */
+    .hero {
+      text-align: center;
+      padding: 40px 20px 20px;
+    }
+    .hero h1 {
+      font-size: clamp(1.9rem, 5vw, 3rem);
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+    .hero p {
+      color: var(--muted);
+      font-size: 0.98rem;
+      max-width: 520px;
+      margin: 0 auto 24px;
+    }
+
+    .orbit-wrapper {
+      perspective: 1100px;
+      width: 100%;
+      height: 320px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+    .orbit-ring {
+      position: relative;
+      width: 190px;
+      height: 240px;
+      transform-style: preserve-3d;
+      animation: spin 18s linear infinite;
+    }
+    .orbit-ring:hover { animation-play-state: paused; }
+    @keyframes spin {
+      from { transform: rotateY(0deg); }
+      to { transform: rotateY(360deg); }
+    }
+    .orbit-item {
+      position: absolute;
+      inset: 0;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.45);
+      backface-visibility: visible;
+    }
+    .orbit-item:nth-child(1) { transform: rotateY(0deg) translateZ(195px); }
+    .orbit-item:nth-child(2) { transform: rotateY(90deg) translateZ(195px); }
+    .orbit-item:nth-child(3) { transform: rotateY(180deg) translateZ(195px); }
+    .orbit-item:nth-child(4) { transform: rotateY(270deg) translateZ(195px); }
+    .orbit-item .hanger-hook {
+      width: 18px;
+      height: 18px;
+      border: 2px solid var(--accent);
+      border-bottom: none;
+      border-radius: 50% 50% 0 0;
+      margin-bottom: -6px;
+    }
+    .orbit-item .label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-align: center;
+    }
+    .orbit-item .price-pill {
+      background: var(--accent);
+      color: #000;
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    /* Filter Bar */
+    .filters {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 10px 20px 28px;
+    }
+    .filter-btn {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 8px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: 0.2s;
+    }
+    .filter-btn.active, .filter-btn:hover {
+      background: var(--accent);
+      color: #000;
+      border-color: var(--accent);
+    }
+
+    /* Catalog Grid */
+    .catalog {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 20px 70px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 20px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(230, 194, 128, 0.45);
+    }
+    .svg-box {
+      background: var(--surface);
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-bottom: 14px;
+      height: 180px;
+    }
+    .card h3 { font-size: 1.02rem; margin-bottom: 6px; }
+    .card .cat { font-size: 0.78rem; color: var(--muted); margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.05em; }
+    .card .bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+    }
+    .card .price { font-size: 1.15rem; font-weight: 800; color: var(--accent); }
+    .add-btn {
+      background: var(--text);
+      color: #000;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .add-btn:hover { background: var(--accent); }
+
+    /* Slide-over Cart Drawer */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.65);
+      display: none;
+      z-index: 90;
+    }
+    .overlay.open { display: block; }
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: -100%;
+      width: min(400px, 100%);
+      height: 100%;
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      transition: right 0.3s ease;
+    }
+    .drawer.open { right: 0; }
+    .drawer-head {
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .close-btn {
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-size: 1.5rem;
+      cursor: pointer;
+    }
+    .shipping-bar {
+      padding: 12px 20px;
+      background: rgba(230, 194, 128, 0.08);
+      border-bottom: 1px solid var(--border);
+      font-size: 0.85rem;
+    }
+    .progress-track {
+      height: 6px;
+      background: rgba(255,255,255,0.12);
+      border-radius: 999px;
+      margin-top: 8px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.3s;
+    }
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 20px;
+    }
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+      gap: 10px;
+    }
+    .qty-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .qty-btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+    .drawer-foot {
+      padding: 18px 20px;
+      border-top: 1px solid var(--border);
+      background: var(--card);
+    }
+    .total-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 1.1rem;
+      font-weight: 800;
+      margin-bottom: 14px;
+    }
+    .qr-box {
+      background: #fff;
+      color: #000;
+      padding: 12px;
+      border-radius: 12px;
+      text-align: center;
+      margin-bottom: 12px;
+      display: none;
+    }
+    .qr-box img { width: 150px; height: 150px; margin: 6px auto; display: block; }
+    .qr-box p { font-size: 0.78rem; font-weight: 600; }
+    .action-btn {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+    .btn-upi { background: var(--accent); color: #000; }
+    .btn-wa { background: var(--green); color: #000; }
+
+    footer {
+      text-align: center;
+      padding: 24px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">Velora<span>Fashions</span></div>
+    <button class="cart-btn" onclick="toggleCart()">
+      Bag <span class="cart-count" id="cartCount">0</span>
+    </button>
+  </header>
+
+  <section class="hero">
+    <h1>Minimal. Sharp. Everyday.</h1>
+    <p>Explore our rotating signature rack crafted for comfort and clean streetwear style.</p>
+  </section>
+
+  <div class="orbit-wrapper">
+    <div class="orbit-ring" id="orbitRing"></div>
+  </div>
+
+  <div class="filters">
+    <button class="filter-btn active" onclick="filterProducts('All', this)">All</button>
+    <button class="filter-btn" onclick="filterProducts('Bottomwear', this)">Bottomwear</button>
+    <button class="filter-btn" onclick="filterProducts('Topwear', this)">Topwear</button>
+    <button class="filter-btn" onclick="filterProducts('Ethnic', this)">Ethnic</button>
+  </div>
+
+  <main class="catalog" id="catalog"></main>
+
+  <div class="overlay" id="overlay" onclick="toggleCart()"></div>
+  <aside class="drawer" id="drawer">
+    <div class="drawer-head">
+      <h3>Your Shopping Bag</h3>
+      <button class="close-btn" onclick="toggleCart()">&times;</button>
+    </div>
+    <div class="shipping-bar">
+      <div id="shippingMsg">Add ₹999 for free shipping!</div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </div>
+    <div class="drawer-body" id="cartItems"></div>
+    <div class="drawer-foot">
+      <div class="total-row">
+        <span>Total</span>
+        <span id="cartTotal">₹0</span>
+      </div>
+      <div class="qr-box" id="qrBox">
+        <p>Scan to Pay via UPI</p>
+        <img id="qrImg" alt="UPI QR Code" />
+        <p>7828811723-2@ybl</p>
+      </div>
+      <button class="action-btn btn-upi" onclick="showUpiQR()">Pay with UPI QR</button>
+      <button class="action-btn btn-wa" onclick="orderWhatsApp()">Order on WhatsApp</button>
+    </div>
+  </aside>
+
+  <footer>
+    &copy; 2026 VeloraFashions &middot; Direct WhatsApp Orders: +91 7828811723
+  </footer>
+
+  <script>
+    const UPI_ID = "7828811723-2@ybl";
+    const WA_NUMBER = "917828811723";
+    const FREE_SHIPPING_THRESHOLD = 999;
+
+    const products = [
+      {
+        id: 1,
+        name: "Black Tapered Track Lower",
+        price: 500,
+        category: "Bottomwear",
+        svg: `<svg width="110" height="140" viewBox="0 0 110 140" fill="none">
+          <path d="M25 10H85L92 130H64L55 58L46 130H18L25 10Z" fill="#111114" stroke="#e6c280" stroke-width="2"/>
+          <path d="M27 22H83" stroke="#333" stroke-width="3"/>
+          <path d="M48 18V36M62 18V36" stroke="#e6c280" stroke-width="2" stroke-linecap="round"/>
+        </svg>`
+      },
+      {
+        id: 2,
+        name: "Classic Black Crew T-Shirt",
+        price: 400,
+        category: "Topwear",
+        svg: `<svg width="120" height="130" viewBox="0 0 120 130" fill="none">
+          <path d="M36 14C42 26 78 26 84 14L112 30L100 58L86 50V118H34V50L20 58L8 30L36 14Z" fill="#111114" stroke="#e6c280" stroke-width="2"/>
+          <path d="M44 18C50 28 70 28 76 18" stroke="#555" stroke-width="2"/>
+        </svg>`
+      },
+      {
+        id: 3,
+        name: "Midnight Black Cotton Kurta",
+        price: 800,
+        category: "Ethnic",
+        svg: `<svg width="120" height="145" viewBox="0 0 120 145" fill="none">
+          <path d="M42 12H78L110 34L98 62L86 54V136H34V54L22 62L10 34L42 12Z" fill="#101015" stroke="#e6c280" stroke-width="2"/>
+          <path d="M60 12V64" stroke="#e6c280" stroke-width="2.5"/>
+          <circle cx="60" cy="28" r="2" fill="#e6c280"/>
+          <circle cx="60" cy="40" r="2" fill="#e6c280"/>
+          <circle cx="60" cy="52" r="2" fill="#e6c280"/>
+        </svg>`
+      },
+      {
+        id: 4,
+        name: "Warm Cream Linen Shirt",
+        price: 500,
+        category: "Topwear",
+        svg: `<svg width="120" height="135" viewBox="0 0 120 135" fill="none">
+          <path d="M40 14L60 28L80 14L110 34L98 62L86 52V122H34V52L22 62L10 34L40 14Z" fill="#efe6d5" stroke="#c9b796" stroke-width="2"/>
+          <path d="M60 28V122" stroke="#c9b796" stroke-width="2"/>
+          <circle cx="60" cy="46" r="2" fill="#7a6a50"/>
+          <circle cx="60" cy="64" r="2" fill="#7a6a50"/>
+          <circle cx="60" cy="82" r="2" fill="#7a6a50"/>
+          <circle cx="60" cy="100" r="2" fill="#7a6a50"/>
+        </svg>`
+      }
+    ];
+
+    let cart = [];
+
+    function renderOrbit() {
+      const ring = document.getElementById("orbitRing");
+      ring.innerHTML = products.map(p => `
+        <div class="orbit-item">
+          <div class="hanger-hook"></div>
+          ${p.svg}
+          <div class="label">${p.name}</div>
+          <div class="price-pill">₹${p.price}</div>
+        </div>
+      `).join("");
+    }
+
+    function renderCatalog(filter = "All") {
+      const container = document.getElementById("catalog");
+      const list = filter === "All" ? products : products.filter(p => p.category === filter);
+      container.innerHTML = list.map(p => `
+        <div class="card">
+          <div>
+            <div class="svg-box">${p.svg}</div>
+            <div class="cat">${p.category}</div>
+            <h3>${p.name}</h3>
+          </div>
+          <div class="bottom">
+            <span class="price">₹${p.price}</span>
+            <button class="add-btn" onclick="addToCart(${p.id})">+ Add</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function filterProducts(cat, btn) {
+      document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderCatalog(cat);
+    }
+
+    function addToCart(id) {
+      const existing = cart.find(item => item.id === id);
+      if (existing) existing.qty += 1;
+      else {
+        const prod = products.find(p => p.id === id);
+        cart.push({ ...prod, qty: 1 });
+      }
+      updateCart();
+      if (!document.getElementById("drawer").classList.contains("open")) toggleCart();
+    }
+
+    function changeQty(id, delta) {
+      const item = cart.find(i => i.id === id);
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty <= 0) cart = cart.filter(i => i.id !== id);
+      updateCart();
+    }
+
+    function updateCart() {
+      const count = cart.reduce((s, i) => s + i.qty, 0);
+      const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      document.getElementById("cartCount").textContent = count;
+      document.getElementById("cartTotal").textContent = "₹" + total;
+
+      const remaining = Math.max(0, FREE_SHIPPING_THRESHOLD - total);
+      document.getElementById("shippingMsg").textContent =
+        remaining === 0 ? "🎉 You unlocked Free Shipping!" : `Add ₹${remaining} more for free shipping!`;
+      document.getElementById("progressFill").style.width =
+        Math.min(100, (total / FREE_SHIPPING_THRESHOLD) * 100) + "%";
+
+      const box = document.getElementById("cartItems");
+      if (cart.length === 0) {
+        box.innerHTML = `<p style="color:var(--muted); text-align:center; margin-top:40px;">Your bag is empty.</p>`;
+        document.getElementById("qrBox").style.display = "none";
+      } else {
+        box.innerHTML = cart.map(item => `
+          <div class="cart-item">
+            <div>
+              <div style="font-weight:700; font-size:0.92rem;">${item.name}</div>
+              <div style="color:var(--accent); font-size:0.85rem;">₹${item.price} x ${item.qty}</div>
+            </div>
+            <div class="qty-controls">
+              <button class="qty-btn" onclick="changeQty(${item.id}, -1)">-</button>
+              <span>${item.qty}</span>
+              <button class="qty-btn" onclick="changeQty(${item.id}, 1)">+</button>
+            </div>
+          </div>
+        `).join("");
+      }
+    }
+
+    function toggleCart() {
+      document.getElementById("drawer").classList.toggle("open");
+      document.getElementById("overlay").classList.toggle("open");
+    }
+
+    function showUpiQR() {
+      const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      if (total <= 0) return alert("Pehle bag me koi product add karein!");
+      const upiUrl = `upi://pay?pa=${encodeURIComponent(UPI_ID)}&pn=VeloraFashions&am=${total}&cu=INR`;
+      document.getElementById("qrImg").src =
+        `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(upiUrl)}`;
+      document.getElementById("qrBox").style.display = "block";
+    }
+
+    function orderWhatsApp() {
+      if (cart.length === 0) return alert("Pehle bag me koi product add karein!");
+      const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const lines = cart.map(i => `• ${i.name} (x${i.qty}) - ₹${i.price * i.qty}`).join("%0A");
+      const msg = `Hello VeloraFashions! I want to place an order:%0A${lines}%0A%0ATotal: ₹${total}%0AUPI ID: ${UPI_ID}`;
+      window.open(`https://wa.me/${WA_NUMBER}?text=${msg}`, "_blank");
+    }
+
+    renderOrbit();
+    renderCatalog();
+    updateCart();
+  </script>
+</body>
+</html>
