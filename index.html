@@ -102,7 +102,6 @@
       justify-content: center;
     }
 
-    /* Hero Heading Above Hanger */
     .hero {
       text-align: center;
       padding: 28px 18px 6px;
@@ -137,7 +136,6 @@
       font-weight: 500;
     }
 
-    /* Colourful 360 Circular Boutique Rack */
     .rack-stage {
       position: relative;
       width: 100%;
@@ -252,7 +250,6 @@
     .nav-prev { left: 12px; }
     .nav-next { right: 12px; }
 
-    /* Spotlight Info */
     .spotlight {
       text-align: center;
       padding: 6px 20px 24px;
@@ -283,7 +280,6 @@
       box-shadow: 0 8px 20px rgba(79, 70, 229, 0.3);
     }
 
-    /* Filter Pills */
     .filters {
       display: flex;
       justify-content: center;
@@ -307,7 +303,6 @@
       border-color: transparent;
     }
 
-    /* Catalog Grid */
     .catalog {
       max-width: 1040px;
       margin: 0 auto;
@@ -334,6 +329,8 @@
       align-items: center;
       justify-content: center;
       margin-bottom: 12px;
+      overflow: hidden;
+      padding: 8px;
     }
     .card-cat {
       font-size: 0.7rem;
@@ -369,7 +366,6 @@
       cursor: pointer;
     }
 
-    /* Floating WhatsApp Button */
     .wa-float {
       position: fixed;
       right: 18px;
@@ -385,7 +381,6 @@
       z-index: 60;
     }
 
-    /* Slide-over Bag Drawer */
     .overlay {
       position: fixed;
       inset: 0;
@@ -518,8 +513,8 @@
         price: 500,
         category: "Bottomwear",
         desc: "Matte black cotton-blend with zip pockets",
-      },  svg: `<img src="1797766066951 png" alt="Black Tapered Track Lower" style="width:100%;height:122px;object-fit:contain;border-radius:10px;">`
-          
+        svg: `<img src="1797766066951.png" alt="Black Tapered Track Lower" style="width:100%;height:122px;object-fit:contain;border-radius:10px;">`
+      },
       {
         id: 2,
         name: "Classic Black Crew T-Shirt",
@@ -658,120 +653,4 @@
     }
     function endDrag() {
       if (!isDragging) return;
-      isDragging = false;
-      smoothToAngle();
-    }
-
-    stage.addEventListener("mousedown", e => startDrag(e.clientX));
-    window.addEventListener("mousemove", e => moveDrag(e.clientX));
-    window.addEventListener("mouseup", endDrag);
-    stage.addEventListener("touchstart", e => startDrag(e.touches[0].clientX), { passive: true });
-    stage.addEventListener("touchmove", e => moveDrag(e.touches[0].clientX), { passive: true });
-    stage.addEventListener("touchend", endDrag);
-    window.addEventListener("resize", layoutOrbit);
-
-    function addActiveToCart() {
-      addToCart(products[activeIdx].id);
-    }
-
-    function renderCatalog(filter = "All") {
-      const box = document.getElementById("catalog");
-      const list = filter === "All" ? products : products.filter(p => p.category === filter);
-      box.innerHTML = list.map(p => `
-        <div class="card">
-          <div>
-            <div class="card-img">${p.svg}</div>
-            <div class="card-cat">${p.category}</div>
-            <h3>${p.name}</h3>
-          </div>
-          <div class="card-foot">
-            <span class="card-price">₹${p.price}</span>
-            <button class="add-btn" onclick="addToCart(${p.id})">+ Add</button>
-          </div>
-        </div>
-      `).join("");
-    }
-
-    function filterProducts(cat, btn) {
-      document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
-      renderCatalog(cat);
-    }
-
-    function addToCart(id) {
-      const found = cart.find(i => i.id === id);
-      if (found) found.qty += 1;
-      else cart.push({ ...products.find(p => p.id === id), qty: 1 });
-      updateCart();
-      if (!document.getElementById("drawer").classList.contains("open")) toggleCart();
-    }
-
-    function changeQty(id, delta) {
-      const item = cart.find(i => i.id === id);
-      if (!item) return;
-      item.qty += delta;
-      if (item.qty <= 0) cart = cart.filter(i => i.id !== id);
-      updateCart();
-    }
-
-    function updateCart() {
-      const count = cart.reduce((s, i) => s + i.qty, 0);
-      const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
-      document.getElementById("cartCount").textContent = count;
-      document.getElementById("cartTotal").textContent = "₹" + total;
-
-      const left = Math.max(0, FREE_SHIPPING - total);
-      document.getElementById("shipMsg").textContent =
-        left === 0 ? "You unlocked Free Express Shipping!" : `Add ₹${left} more for free express shipping!`;
-      document.getElementById("progressFill").style.width =
-        Math.min(100, (total / FREE_SHIPPING) * 100) + "%";
-
-      const el = document.getElementById("cartItems");
-      if (!cart.length) {
-        el.innerHTML = `<p style="text-align:center;color:#777;margin-top:40px;">Your bag is empty.</p>`;
-        document.getElementById("qrBox").style.display = "none";
-      } else {
-        el.innerHTML = cart.map(i => `
-          <div class="cart-row">
-            <div>
-              <div style="font-weight:700;font-size:0.9rem;">${i.name}</div>
-              <div style="color:#6b5e54;font-size:0.84rem;">₹${i.price} × ${i.qty}</div>
-            </div>
-            <div class="qty-box">
-              <button class="qty-btn" onclick="changeQty(${i.id}, -1)">-</button>
-              <span>${i.qty}</span>
-              <button class="qty-btn" onclick="changeQty(${i.id}, 1)">+</button>
-            </div>
-          </div>
-        `).join("");
-      }
-    }
-
-    function toggleCart() {
-      document.getElementById("drawer").classList.toggle("open");
-      document.getElementById("overlay").classList.toggle("open");
-    }
-
-    function showUpiQR() {
-      const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
-      if (!total) return alert("Pehle bag me koi product add karein!");
-      const upiUrl = `upi://pay?pa=${encodeURIComponent(UPI_ID)}&pn=VeloraFashions&am=${total}&cu=INR`;
-      document.getElementById("qrImg").src =
-        `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(upiUrl)}`;
-      document.getElementById("qrBox").style.display = "block";
-    }
-
-    function orderWhatsApp() {
-      if (!cart.length) return alert("Pehle bag me koi product add karein!");
-      const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
-      const lines = cart.map(i => `• ${i.name} (x${i.qty}) - ₹${i.price * i.qty}`).join("%0A");
-      const msg = `Jay shree Krishna! I want to order from VeloraFashions (JSK):%0A${lines}%0A%0ATotal: ₹${total}%0AUPI ID: ${UPI_ID}`;
-      window.open(`https://wa.me/${WA_NUMBER}?text=${msg}`, "_blank");
-    }
-
-    renderRack();
-    renderCatalog();
-    updateCart();
-  </script>
-</body>
-</html>
+  
