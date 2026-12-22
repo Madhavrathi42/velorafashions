@@ -104,7 +104,26 @@
     .checkout-btn { width: 100%; padding: 11px; border: none; border-radius: 8px; font-weight: 700; font-size: 0.88rem; cursor: pointer; margin-top: 6px; }
     .btn-upi { background: var(--ink); color: #fff; }
     .btn-wa { background: var(--green); color: #fff; }
-
+  .swatch-row {
+   display: flex;
+   justify-content: center;
+   gap: 10px;
+   margin-bottom: 14px;
+ }
+ .swatch-btn {
+   width: 22px;
+   height: 22px;
+   border-radius: 50%;
+   border: 2px solid transparent;
+   cursor: pointer;
+   box-shadow: 0 2px 5px rgba(0,0,0,0.18);
+   transition: transform 0.2s, border-color 0.2s;
+ }
+ .swatch-btn.active {
+   border-color: var(--brass-dark);
+   transform: scale(1.22);
+ }
+    
     @media (max-width: 600px) {
       .shelf-box { display: none; }
       .top-shelf { justify-content: center; }
@@ -228,7 +247,35 @@
     var hangerSVG = '<svg width="96" height="40" viewBox="0 0 96 40" fill="none"><path d="M48 16C48 9 54 6 54 3.5C54 1.8 51.5 1 48 1.4C44.5 1.8 43 3.5 43 5.5" stroke="#b59457" stroke-width="2.6" stroke-linecap="round"/><path d="M48 16L8 37H88L48 16Z" fill="#c9a56e" stroke="#9e7a43" stroke-width="1.6" stroke-linejoin="round"/></svg>';
 
     var activeIndex = 0;
-    var selectedSize = "M";
+   var selectedSize = "M";
+       var swatches = [
+      { name: "Original", color: "#1a1917", filter: "none" },
+      { name: "Olive", color: "#556b2f", filter: "sepia(0.55) hue-rotate(42deg) saturate(1.1)" },
+      { name: "Navy", color: "#23395d", filter: "sepia(0.6) hue-rotate(185deg) saturate(1.2)" },
+      { name: "Sand", color: "#d8c3a5", filter: "sepia(0.45) brightness(1.12) contrast(0.95)" }
+    ];
+    var selectedSwatch = 0;
+
+    function renderSwatches() {
+      var html = "";
+      for (var i = 0; i < swatches.length; i++) {
+        var s = swatches[i];
+        var cls = i === selectedSwatch ? "swatch-btn active" : "swatch-btn";
+        html += '<button class="' + cls + '" style="background:' + s.color + '" title="' + s.name + '" onclick="pickSwatch(' + i + ')"></button>';
+      }
+      document.getElementById("swatchRow").innerHTML = html;
+    }
+
+    function pickSwatch(idx) {
+      selectedSwatch = idx;
+      var activeSlot = document.getElementById("slot" + activeIndex);
+      if (activeSlot) {
+        var img = activeSlot.querySelector("img");
+        if (img) img.style.filter = swatches[idx].filter;
+      }
+      renderSwatches();
+    }
+    
     var cart = [];
 
     function renderRail() {
@@ -390,6 +437,8 @@
     }
 
     renderRail();
+        renderSwatches();
+    
     renderCatalog("All");
     updateCart();
   </script>
